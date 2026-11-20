@@ -32,7 +32,19 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void InsertTail(int value)
     {
-        // TODO Problem 1
+        Node newNode = new(value);
+
+        if (_tail is null)
+        {
+            _tail = newNode;
+            _head = newNode;
+        }
+        else
+        {
+            newNode.Prev = _tail;
+            _tail.Next = newNode;
+            _tail = newNode;
+        }
     }
 
 
@@ -64,7 +76,12 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void RemoveTail()
     {
-        // TODO Problem 2
+        _tail = _tail?.Prev;
+
+        if (_tail is null)
+            _head = null;
+        else
+            _tail.Next = null;
     }
 
     /// <summary>
@@ -108,7 +125,23 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void Remove(int value)
     {
-        // TODO Problem 3
+        for (Node? current = _head; current is not null; current = current.Next)
+        {
+            if (current.Data != value)
+                continue;
+
+            if (current == _head)
+                RemoveHead();
+            else if (current == _tail)
+                RemoveTail();
+            else
+            {
+                current.Prev!.Next = current.Next;
+                current.Next!.Prev = current.Prev;
+            }
+
+            return;
+        }
     }
 
     /// <summary>
@@ -116,7 +149,11 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public void Replace(int oldValue, int newValue)
     {
-        // TODO Problem 4
+        for (Node? current = _head; current is not null; current = current.Next)
+        {
+            if (current.Data == oldValue)
+                current.Data = newValue;
+        }
     }
 
     /// <summary>
@@ -146,8 +183,10 @@ public class LinkedList : IEnumerable<int>
     /// </summary>
     public IEnumerable Reverse()
     {
-        // TODO Problem 5
-        yield return 0; // replace this line with the correct yield return statement(s)
+        for (Node? current = _tail; current is not null; current = current.Prev)
+        {
+            yield return current.Data;
+        }
     }
 
     public override string ToString()
@@ -168,8 +207,10 @@ public class LinkedList : IEnumerable<int>
     }
 }
 
-public static class IntArrayExtensionMethods {
-    public static string AsString(this IEnumerable array) {
+public static class IntArrayExtensionMethods
+{
+    public static string AsString(this IEnumerable array)
+    {
         return "<IEnumerable>{" + string.Join(", ", array.Cast<int>()) + "}";
     }
 }
